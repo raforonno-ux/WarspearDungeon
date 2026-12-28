@@ -1,0 +1,1137 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WARSPEAR DropTrack — Snow Boundary Dungeon Tracker</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1626;
+      --card: #121c30;
+      --card-2: #17233b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #e6edf7;
+      --muted: #93a4bc;
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --violet: #a855f7;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fixed transparent Warspear Online banner layer + dark vignette */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(16, 28, 51, 0.45) 0%, rgba(7, 11, 20, 0.92) 72%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600'%3E%3Cdefs%3E%3CradialGradient id='g1' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23f59e0b' stop-opacity='0.35'/%3E%3Cstop offset='55%25' stop-color='%237c2d12' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%23070b14' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='55%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23b45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='600' fill='url(%23g1)'/%3E%3Cpath d='M0 490 Q240 240 420 560 L0 600 Z' fill='%233b0764' fill-opacity='0.38'/%3E%3Cpath d='M1200 520 Q960 220 770 600 L1200 600 Z' fill='%23991b1b' fill-opacity='0.32'/%3E%3Ctext x='600' y='285' text-anchor='middle' font-family='Georgia,serif' font-size='118' font-weight='900' letter-spacing='8' fill='url(%23gold)' stroke='%23451a03' stroke-width='6'%3EWARSPEAR%3C/text%3E%3Ctext x='600' y='355' text-anchor='middle' font-family='Georgia,serif' font-size='48' font-weight='700' letter-spacing='14' fill='%23fde68a' fill-opacity='0.85'%3EONLINE%3C/text%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      opacity: 0.16;
+      mix-blend-mode: screen;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 14px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.52), rgba(15, 23, 42, 0.94));
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-banner {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 220'%3E%3Cdefs%3E%3ClinearGradient id='tg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='60%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23b45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='220' fill='%231e1b4b' fill-opacity='0.55'/%3E%3Ccircle cx='170' cy='110' r='160' fill='%236d28d9' fill-opacity='0.42'/%3E%3Ccircle cx='1030' cy='110' r='180' fill='%23b45309' fill-opacity='0.42'/%3E%3Ctext x='600' y='125' text-anchor='middle' font-family='Georgia,serif' font-size='78' font-weight='900' letter-spacing='10' fill='url(%23tg)' stroke='%23451a03' stroke-width='4'%3EWARSPEAR%3C/text%3E%3Ctext x='600' y='172' text-anchor='middle' font-family='Georgia,serif' font-size='28' font-weight='700' letter-spacing='12' fill='%23fde68a'%3EONLINE%3C/text%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.28;
+      mix-blend-mode: screen;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(7, 11, 20, 0.88) 0%, rgba(15, 23, 42, 0.56) 52%, rgba(7, 11, 20, 0.86) 100%);
+    }
+
+    .topbar .brand,
+    .topbar .badge-saved {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #1d4ed8, #0f172a 65%, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .emblem svg, .icon-box svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .badge-saved {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .summary-grid .stat-card.compact {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .stat-card.compact {
+      position: relative;
+      overflow: hidden;
+      padding: 10px 12px;
+      border-color: rgba(56, 189, 248, 0.34);
+      background: linear-gradient(155deg, rgba(14, 27, 52, 0.96), rgba(9, 15, 30, 0.98));
+    }
+
+    /* Subtle transparent dungeon gate/portal backdrop for Total Runs (DG) */
+    .stat-card.compact::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 78% 36%, rgba(56, 189, 248, 0.24), transparent 56%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 200'%3E%3Cdefs%3E%3CradialGradient id='portalGlow' cx='74%25' cy='48%25' r='44%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8' stop-opacity='0.55'/%3E%3Cstop offset='55%25' stop-color='%232563eb' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23070b14' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='420' height='200' fill='url(%23portalGlow)'/%3E%3Cpath d='M255 190V98c0-46 31-76 62-76s62 30 62 76v92' fill='none' stroke='%2393c5fd' stroke-opacity='0.34' stroke-width='5'/%3E%3Cpath d='M271 190v-86c0-35 21-57 46-57s46 22 46 57v86' fill='none' stroke='%2338bdf8' stroke-opacity='0.26' stroke-width='2.5'/%3E%3Cpath d='M240 190h154' stroke='%2360a5fa' stroke-opacity='0.3' stroke-width='3'/%3E%3Cpath d='M0 190l75-62 58 34 84-54 68 82z' fill='%230f172a' fill-opacity='0.52'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: right center;
+      background-repeat: no-repeat;
+      opacity: 0.34;
+      mix-blend-mode: screen;
+    }
+
+    /* Dark gradient scrim to keep Total Runs numerals and steppers crisp */
+    .stat-card.compact::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(9, 15, 30, 0.92) 0%, rgba(12, 22, 42, 0.72) 58%, rgba(7, 11, 20, 0.84) 100%);
+    }
+
+    .stat-card.compact > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-label svg {
+      width: 14px;
+      height: 14px;
+      color: #60a5fa;
+      flex-shrink: 0;
+    }
+
+    .stat-val { font-size: 26px; font-weight: 800; margin-top: 6px; color: #f8fafc; }
+    .stat-card.compact .stat-val { font-size: 21px; margin-top: 4px; }
+    .stat-val.gold { color: #fbbf24; }
+    .stat-val.cyan { color: #38bdf8; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .stat-card.compact .stat-sub { font-size: 11px; margin-top: 0; }
+
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .stat-card.compact .stepper-row { gap: 6px; margin-top: 7px; }
+
+    .btn-step {
+      width: 40px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stat-card.compact .btn-step {
+      width: 33px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 18px;
+    }
+
+    .btn-minus { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-plus  { background: rgba(34, 197, 94, 0.22); border-color: rgba(34, 197, 94, 0.48); color: #86efac; }
+
+    .input-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-box[disabled] { opacity: 0.72; cursor: not-allowed; color: #cbd5e1; }
+
+    .btn-primary { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+    /* Sections */
+    .section { margin-top: 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .section-header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      border: none;
+      color: var(--text);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    .section-body { padding: 10px 12px 14px; display: grid; gap: 10px; }
+    .section.collapsed .section-body { display: none; }
+
+    /* Item Cards */
+    .item-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.08), rgba(10, 17, 32, 0.96));
+      border: 1px solid var(--item-glow, var(--border));
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.55), 0 0 12px var(--item-glow-soft, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .item-name { font-weight: 800; font-size: 14px; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .pill-fixed {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .item-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .count-badge { min-width: 34px; text-align: center; font-weight: 800; font-size: 15px; }
+
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .sub-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .sub-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+
+    .mode-switch { display: inline-flex; border-radius: 9px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
+    .mode-btn { border: none; background: transparent; color: var(--muted); padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .mode-btn.active { background: #2563eb; color: #fff; }
+
+    /* Per-drop Accessory Log */
+    .log-box { margin-top: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .log-form { display: grid; grid-template-columns: 92px 1fr 1fr auto; gap: 6px; align-items: center; }
+    @media (max-width: 600px) { .log-form { grid-template-columns: 1fr 1fr; } }
+    .log-list { margin-top: 8px; display: grid; gap: 6px; }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 1fr 110px auto;
+      gap: 6px;
+      align-items: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+    .list-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 14, 26, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active { color: #60a5fa; }
+    .nav-btn svg { width: 20px; height: 20px; display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .err-box {
+      display: none;
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="err-box" id="errBox"></div>
+
+    <header class="topbar">
+      <div class="topbar-banner" aria-hidden="true"></div>
+      <div class="brand">
+        <div class="emblem" aria-label="Warspear Online Emblem">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 3L26 7.5V16.5C26 22.8 21.8 27.6 16 29.5C10.2 27.6 6 22.8 6 16.5V7.5L16 3Z" fill="url(#wsShieldGrad)" stroke="#bae6fd" stroke-width="1.6"/>
+            <path d="M16 7L19.5 14L16 25L12.5 14L16 7Z" fill="#e0f2fe" fill-opacity="0.9"/>
+            <path d="M9.5 16.5L16 13.5L22.5 16.5L16 19.5L9.5 16.5Z" fill="#fbbf24"/>
+            <circle cx="16" cy="16.5" r="2.2" fill="#0f172a" stroke="#fef08a" stroke-width="1.2"/>
+            <defs>
+              <linearGradient id="wsShieldGrad" x1="6" y1="3" x2="26" y2="29" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="55%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">WARSPEAR DropTrack</h1>
+          <div class="brand-sub">Snow Boundary Dungeon Tracker</div>
+        </div>
+      </div>
+      <div class="badge-saved" id="saveBadge">Saved</div>
+    </header>
+
+    <main id="view-tracker" class="view active">
+      <section class="summary-grid">
+        <div class="stat-card compact">
+          <div class="stat-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3L4 9v12h6v-6h4v6h6V9l-8-6z" />
+              <path d="M9 12h6" />
+            </svg>
+            <span>Total Runs (DG)</span>
+          </div>
+          <div class="stat-val" id="totalRunsVal">0</div>
+          <div class="stepper-row">
+            <button type="button" class="btn-step btn-minus" data-action="runs-dec">-</button>
+            <span class="stat-sub">DG</span>
+            <button type="button" class="btn-step btn-plus" data-action="runs-inc">+</button>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Total Loot Value</div>
+          <div class="stat-val gold" id="totalLootVal">0g</div>
+          <div class="stat-sub" id="totalDropsSub">0 total drops</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Avg Gold / DG</div>
+          <div class="stat-val cyan" id="avgGoldVal">0g</div>
+          <div class="stat-sub" id="spheresSub">0 Spheres</div>
+        </div>
+      </section>
+
+      <section class="section" data-section="gear">
+        <button type="button" class="section-header" data-action="toggle-section" data-section="gear">
+          <span>GEAR &amp; WEAPONS</span>
+          <span id="secGearTotal">0g</span>
+        </button>
+        <div class="section-body" id="secGearBody"></div>
+      </section>
+
+      <section class="section" data-section="acc">
+        <button type="button" class="section-header" data-action="toggle-section" data-section="acc">
+          <span>ACCESSORIES</span>
+          <span id="secAccTotal">0g</span>
+        </button>
+        <div class="section-body" id="secAccBody"></div>
+      </section>
+
+      <section class="section" data-section="other">
+        <button type="button" class="section-header" data-action="toggle-section" data-section="other">
+          <span>OTHER DROPS</span>
+          <span id="secOtherTotal">0g</span>
+        </button>
+        <div class="section-body" id="secOtherBody"></div>
+      </section>
+    </main>
+
+    <section id="view-stats" class="view"><div class="list-card" id="statsContent"></div></section>
+    <section id="view-history" class="view">
+      <div class="list-card row-between">
+        <strong>Saved DG Runs</strong>
+        <button type="button" class="btn-danger" id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div id="historyContent"></div>
+    </section>
+    <section id="view-rates" class="view"><div class="list-card" id="ratesContent"></div></section>
+    <section id="view-settings" class="view">
+      <div class="list-card">
+        <strong>Backup &amp; Reset</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn-primary" id="exportJsonBtn">Export JSON</button>
+          <label class="btn-secondary" style="cursor:pointer;">
+            Import JSON
+            <input type="file" accept="application/json" id="importJsonInput" style="display:none;" />
+          </label>
+          <button type="button" class="btn-secondary" id="resetValuesBtn">Reset Default Values</button>
+          <button type="button" class="btn-danger" id="resetAllBtn">Reset All Data</button>
+        </div>
+      </div>
+      <div class="list-card" id="bulkValuesContent"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="cloakModal">
+    <div class="modal">
+      <div class="row-between">
+        <strong>Rime Frost (Lvl 34) Cloak</strong>
+        <button type="button" class="btn-secondary" id="closeModalBtn">Close</button>
+      </div>
+      <div class="sub-grid" style="margin-top:12px;">
+        <div class="sub-box">
+          <div class="sub-label">Magic Cloak Value (g)</div>
+          <input type="number" min="0" class="input-box" id="rimeMagicVal" />
+        </div>
+        <div class="sub-box">
+          <div class="sub-label">Physical Cloak Value (g)</div>
+          <input type="number" min="0" class="input-box" id="rimePhysVal" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-primary" id="addRimeMagicBtn">+ Log Magic (34)</button>
+        <button type="button" class="btn-primary" id="addRimePhysBtn">+ Log Physical (34)</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button type="button" class="nav-btn active" data-view="tracker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Tracker</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/></svg>
+      <span>Stats</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>History</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="rates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+      <span>Drop Rate</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Global error guard so runtime failures surface cleanly
+    window.addEventListener('error', function (ev) {
+      var box = document.getElementById('errBox');
+      if (box) {
+        box.style.display = 'block';
+        box.textContent = 'JS Error: ' + (ev.message || 'Unknown error');
+      }
+    });
+
+    var STORAGE_KEY = 'warspear_droptrack_snow_boundary_v3';
+
+    var FIXED_VALUES = {
+      gear: 2200,
+      weapon: 3000,
+      defenseSphere: 500,
+      damageSphere: 2000,
+      craftMaterials: 1000,
+      potion: 30,
+      bar: 500
+    };
+
+    var DEFAULT_VALUES = {
+      books: 1500000,
+      gear: 2200,
+      weapon: 3000,
+      ring_magic: 3000,
+      ring_phys: 3000,
+      bracelet_magic: 3000,
+      bracelet_phys: 3000,
+      amulet_magic: 3000,
+      amulet_phys: 3000,
+      cape_magic: 3500,
+      cape_phys: 3500,
+      rime_magic: 18000,
+      rime_phys: 18000,
+      defenseSphere: 500,
+      damageSphere: 2000,
+      craftMaterials: 1000,
+      potion: 30,
+      bar: 500
+    };
+
+    var GEAR_ITEMS = [
+      { id: 'gear', name: 'Gear', kind: 'single', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.55)', glowSoft: 'rgba(56, 189, 248, 0.18)' },
+      { id: 'weapon', name: 'Weapon', kind: 'single', color: '#60a5fa', glow: 'rgba(96, 165, 250, 0.6)', glowSoft: 'rgba(96, 165, 250, 0.2)' }
+    ];
+
+    var ACC_ITEMS = [
+      { id: 'ring', name: 'Ring', kind: 'logged', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.58)', glowSoft: 'rgba(251, 191, 36, 0.18)' },
+      { id: 'bracelet', name: 'Bracelet', kind: 'logged', color: '#f59e0b', glow: 'rgba(245, 158, 11, 0.55)', glowSoft: 'rgba(245, 158, 11, 0.16)' },
+      { id: 'amulet', name: 'Amulet', kind: 'logged', color: '#f472b6', glow: 'rgba(244, 114, 182, 0.58)', glowSoft: 'rgba(244, 114, 182, 0.18)' },
+      { id: 'cape', name: 'Cape', kind: 'logged', hasRime: true, color: '#22d3ee', glow: 'rgba(34, 211, 238, 0.62)', glowSoft: 'rgba(34, 211, 238, 0.2)' }
+    ];
+
+    var OTHER_ITEMS = [
+      { id: 'defenseSphere', name: 'Defense Sphere', kind: 'single', color: '#4ade80', glow: 'rgba(74, 222, 128, 0.55)', glowSoft: 'rgba(74, 222, 128, 0.16)' },
+      { id: 'damageSphere', name: 'Damage Sphere', kind: 'single', color: '#c084fc', glow: 'rgba(192, 132, 252, 0.58)', glowSoft: 'rgba(192, 132, 252, 0.18)' },
+      { id: 'craftMaterials', name: 'Craft Materials', kind: 'single', color: '#2dd4bf', glow: 'rgba(45, 212, 191, 0.55)', glowSoft: 'rgba(45, 212, 191, 0.16)' },
+      { id: 'potion', name: 'Potion', kind: 'single', color: '#f87171', glow: 'rgba(248, 113, 113, 0.55)', glowSoft: 'rgba(248, 113, 113, 0.16)' },
+      { id: 'bar', name: 'Bar', kind: 'single', color: '#facc15', glow: 'rgba(250, 204, 21, 0.58)', glowSoft: 'rgba(250, 204, 21, 0.18)' }
+    ];
+
+    var ALL_ITEMS = GEAR_ITEMS.concat(ACC_ITEMS, OTHER_ITEMS);
+    var memoryStore = null;
+
+    function cloneDefaultValues() {
+      var out = {};
+      Object.keys(DEFAULT_VALUES).forEach(function (k) { out[k] = DEFAULT_VALUES[k]; });
+      return out;
+    }
+
+    function createDefaultState() {
+      return {
+        runs: 0,
+        books: 0,
+        counts: {
+          gear: 0, weapon: 0,
+          defenseSphere: 0, damageSphere: 0, craftMaterials: 0,
+          potion: 0, bar: 0
+        },
+        accMode: { ring: 'magic', bracelet: 'magic', amulet: 'magic', cape: 'magic' },
+        accLogs: { ring: [], bracelet: [], amulet: [], cape: [] },
+        values: cloneDefaultValues(),
+        history: []
+      };
+    }
+
+    function enforceFixedValues(values) {
+      var next = cloneDefaultValues();
+      if (values && typeof values === 'object') {
+        Object.keys(values).forEach(function (k) { next[k] = values[k]; });
+      }
+      Object.keys(FIXED_VALUES).forEach(function (k) { next[k] = FIXED_VALUES[k]; });
+      return next;
+    }
+
+    // Backward-compatible migration for legacy gear/weapon/craftMaterials counts
+    function migrateState(raw) {
+      var base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+      base.runs = Math.max(0, Number(raw.runs) || 0);
+      base.books = Math.max(0, Number(raw.books) || 0);
+      var lc = raw.counts || {};
+      base.counts.gear = Math.max(0,
+        (Number(lc.gear) || 0) + (Number(lc.gear_32) || 0) + (Number(lc.gear_34) || 0) +
+        (Number(lc.helmet) || 0) + (Number(lc.body) || 0) + (Number(lc.gloves) || 0) +
+        (Number(lc.boots) || 0) + (Number(lc.belt) || 0)
+      );
+      base.counts.weapon = Math.max(0,
+        (Number(lc.weapon) || 0) + (Number(lc.weapon_32) || 0) + (Number(lc.weapon_34) || 0)
+      );
+      base.counts.craftMaterials = Math.max(0,
+        (Number(lc.craftMaterials) || 0) + (Number(lc.essence) || 0) +
+        (Number(lc.substance) || 0) + (Number(lc.catalyst) || 0)
+      );
+      ['defenseSphere', 'damageSphere', 'potion', 'bar'].forEach(function (k) {
+        base.counts[k] = Math.max(0, Number(lc[k]) || 0);
+      });
+      if (raw.accMode && typeof raw.accMode === 'object') {
+        ['ring', 'bracelet', 'amulet', 'cape'].forEach(function (id) {
+          base.accMode[id] = raw.accMode[id] === 'phys' ? 'phys' : 'magic';
+        });
+      }
+      if (raw.accLogs && typeof raw.accLogs === 'object') {
+        ['ring', 'bracelet', 'amulet', 'cape'].forEach(function (id) {
+          var arr = Array.isArray(raw.accLogs[id]) ? raw.accLogs[id] : [];
+          base.accLogs[id] = arr.map(function (entry, idx) {
+            return {
+              id: (entry && entry.id) || (id + '_' + Date.now() + '_' + idx),
+              tier: entry && entry.tier === 34 ? 34 : 32,
+              mode: entry && entry.mode === 'phys' ? 'phys' : 'magic',
+              value: Math.max(0, Number(entry && entry.value) || 0),
+              note: String((entry && entry.note) || '').slice(0, 40),
+              isRime: Boolean(entry && entry.isRime)
+            };
+          });
+        });
+      }
+      base.values = enforceFixedValues(raw.values);
+      base.history = Array.isArray(raw.history) ? raw.history : [];
+      return base;
+    }
+
+    function loadState() {
+      try {
+        var text = localStorage.getItem(STORAGE_KEY);
+        if (text) return migrateState(JSON.parse(text));
+      } catch (e) {}
+      return migrateState(memoryStore);
+    }
+
+    function setBadge(text) {
+      var el = document.getElementById('saveBadge');
+      if (el) el.textContent = text;
+    }
+
+    var state = loadState();
+
+    function saveState() {
+      state.values = enforceFixedValues(state.values);
+      memoryStore = state;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setBadge('Saved');
+      } catch (e) {
+        setBadge('Memory');
+      }
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    }
+
+    function setText(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+    function setHtml(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
+    function fmtGold(n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + 'g'; }
+    function isFixedKey(k) { return Object.prototype.hasOwnProperty.call(FIXED_VALUES, k); }
+
+    function getAccSum(id) {
+      return (state.accLogs[id] || []).reduce(function (s, e) { return s + (Number(e.value) || 0); }, 0);
+    }
+
+    function getItemSubtotal(item) {
+      if (item.kind === 'single') {
+        var unit = isFixedKey(item.id) ? FIXED_VALUES[item.id] : (Number(state.values[item.id]) || 0);
+        return (Number(state.counts[item.id]) || 0) * unit;
+      }
+      return getAccSum(item.id);
+    }
+
+    function getItemCount(item) {
+      if (item.kind === 'single') return Number(state.counts[item.id]) || 0;
+      return (state.accLogs[item.id] || []).length;
+    }
+
+    function sumItems(list) {
+      return list.reduce(function (s, it) { return s + getItemSubtotal(it); }, 0);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function itemIconSvg(item) {
+      var id = item && item.id ? item.id : '';
+      var c = (item && item.color) || '#38bdf8';
+      try {
+        if (id === 'gear') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M12 3l7 3.2v6.1c0 4.6-3 8.4-7 9.7-4-1.3-7-5.1-7-9.7V6.2L12 3z" fill="rgba(56,189,248,0.16)"/><path d="M9.5 11.5h5M12 9v5"/></svg>';
+        }
+        if (id === 'weapon') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M19 4l1 4-8.5 8.5-3-3L17 5l2-1z" fill="rgba(96,165,250,0.18)"/><path d="M7.5 13.5l3 3M5.5 18.5l3-3M4 20l2.5-1.5"/></svg>';
+        }
+        if (id === 'ring') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2"><circle cx="12" cy="14" r="6.2"/><path d="M9.5 7.5L12 4.5l2.5 3L12 9.5 9.5 7.5z" fill="rgba(251,191,36,0.35)"/></svg>';
+        }
+        if (id === 'bracelet') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2"><ellipse cx="12" cy="12" rx="7.5" ry="5.5" transform="rotate(-22 12 12)"/><circle cx="16.5" cy="9.5" r="2" fill="rgba(251,191,36,0.5)"/></svg>';
+        }
+        if (id === 'amulet') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M8.5 4.5c1 2.2 2.2 3.3 3.5 3.3s2.5-1.1 3.5-3.3"/><path d="M12 8l5.5 6.5L12 21l-5.5-6.5L12 8z" fill="rgba(244,114,182,0.22)"/></svg>';
+        }
+        if (id === 'cape') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M8 4.5h8l3.5 14.5-4.5-2-3 3-3-3-4.5 2L8 4.5z" fill="rgba(34,211,238,0.2)"/><path d="M9 7.5h6"/></svg>';
+        }
+        if (id === 'defenseSphere' || id === 'damageSphere') {
+          var fill = id === 'defenseSphere' ? 'rgba(74,222,128,0.24)' : 'rgba(192,132,252,0.26)';
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><circle cx="12" cy="12" r="7.5" fill="' + fill + '"/><path d="M8.5 9.5c1.2-1.6 3-2.3 5-2.1"/><circle cx="12" cy="12" r="2.2" fill="' + c + '"/></svg>';
+        }
+        if (id === 'craftMaterials') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M12 3l6.5 5.5L12 21 5.5 8.5 12 3z" fill="rgba(45,212,191,0.22)"/><path d="M5.5 8.5h13M12 3v18"/></svg>';
+        }
+        if (id === 'potion') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M10 3h4v3.5l3.5 4.2a6 6 0 1 1-11 0L10 6.5V3z" fill="rgba(248,113,113,0.25)"/><path d="M7.5 14.5h9"/></svg>';
+        }
+        if (id === 'bar') {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.9"><path d="M4 17l3.5-8h9L20 17H4z" fill="rgba(250,204,21,0.28)"/><path d="M7.5 9L5.5 17M16.5 9l2 8"/></svg>';
+        }
+      } catch (_) {}
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg>';
+    }
+
+    function iconBoxStyle(item) {
+      var glow = (item && item.glow) || 'rgba(56, 189, 248, 0.35)';
+      var soft = (item && item.glowSoft) || 'rgba(56, 189, 248, 0.12)';
+      return 'style="--item-glow:' + glow + ';--item-glow-soft:' + soft + ';"';
+    }
+
+    function renderSingleCard(item) {
+      try {
+        var fixed = isFixedKey(item.id);
+        var unitVal = fixed ? FIXED_VALUES[item.id] : (Number(state.values[item.id]) || 0);
+        var count = Number(state.counts[item.id]) || 0;
+        return (
+          '<div class="item-card"><div class="item-top"><div class="item-left"><div class="icon-box" ' + iconBoxStyle(item) + '>' +
+          itemIconSvg(item) + '</div><div><div class="item-name">' + item.name +
+          '</div><div class="item-meta"><span>Subtotal: <strong>' + fmtGold(count * unitVal) + '</strong></span>' +
+          (fixed ? '<span class="pill-fixed">Fixed</span>' : '') +
+          '</div></div></div><div class="item-controls">' +
+          '<button type="button" class="btn-step btn-minus" data-action="single-dec" data-id="' + item.id + '">-</button>' +
+          '<span class="count-badge">' + count + '</span>' +
+          '<button type="button" class="btn-step btn-plus" data-action="single-inc" data-id="' + item.id + '">+</button>' +
+          '</div></div><div class="sub-grid"><div class="sub-box"><div class="sub-label">Unit Value (g)</div>' +
+          '<input type="number" min="0" class="input-box" data-action="val-input" data-key="' + item.id + '" value="' + unitVal + '"' + (fixed ? ' disabled' : '') + ' />' +
+          '</div></div></div>'
+        );
+      } catch (err) {
+        return '<div class="item-card"><span class="stat-sub">Error rendering ' + escapeHtml(item.name) + '</span></div>';
+      }
+    }
+
+    function renderLoggedAccessoryCard(item) {
+      try {
+        var mode = state.accMode[item.id] || 'magic';
+        var logs = state.accLogs[item.id] || [];
+        var sum = getAccSum(item.id);
+        var defaultVal = state.values[item.id + '_' + mode] || 3000;
+        var rowsHtml = logs.map(function (entry) {
+          return (
+            '<div class="log-row"><div><strong>Lvl ' + entry.tier + '</strong> &middot; ' + (entry.mode === 'phys' ? 'Phys' : 'Magic') +
+            (entry.isRime ? ' &middot; <em>Rime Frost</em>' : '') +
+            (entry.note ? ' &middot; <span style="color:var(--muted);">' + escapeHtml(entry.note) + '</span>' : '') +
+            '</div><input type="number" min="0" class="input-box" data-action="log-val" data-acc="' + item.id + '" data-log-id="' + entry.id + '" value="' + entry.value + '" />' +
+            '<button type="button" class="btn-danger" data-action="log-del" data-acc="' + item.id + '" data-log-id="' + entry.id + '">&times;</button></div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="item-card"><div class="item-top"><div class="item-left"><div class="icon-box" ' + iconBoxStyle(item) + '>' +
+          itemIconSvg(item) + '</div><div><div class="item-name">' + item.name +
+          '</div><div class="item-meta"><span>Drops: <strong>' + logs.length + '</strong></span><span>&middot; Sum: <strong>' + fmtGold(sum) + '</strong></span></div></div></div>' +
+          '<div class="item-controls"><div class="mode-switch">' +
+          '<button type="button" class="mode-btn ' + (mode === 'magic' ? 'active' : '') + '" data-action="acc-mode" data-acc="' + item.id + '" data-mode="magic">Magic</button>' +
+          '<button type="button" class="mode-btn ' + (mode === 'phys' ? 'active' : '') + '" data-action="acc-mode" data-acc="' + item.id + '" data-mode="phys">Phys</button></div>' +
+          (item.hasRime ? '<button type="button" class="btn-secondary" data-action="open-rime">Rime 34</button>' : '') +
+          '<button type="button" class="btn-step btn-minus" data-action="acc-pop" data-acc="' + item.id + '">-</button>' +
+          '<button type="button" class="btn-step btn-plus" data-action="acc-quick-add" data-acc="' + item.id + '">+</button></div></div>' +
+          '<div class="log-box"><div class="log-form">' +
+          '<select class="input-box" id="logTier_' + item.id + '"><option value="32">Lvl 32</option><option value="34">Lvl 34</option></select>' +
+          '<input type="number" min="0" class="input-box" id="logVal_' + item.id + '" value="' + defaultVal + '" placeholder="Gold value" />' +
+          '<input type="text" class="input-box" id="logNote_' + item.id + '" placeholder="Optional note" />' +
+          '<button type="button" class="btn-primary" data-action="log-add" data-acc="' + item.id + '">Log Drop</button></div>' +
+          (logs.length ? '<div class="log-list">' + rowsHtml + '</div>' : '<div class="stat-sub">No individual drops logged yet. Use + or Log Drop.</div>') +
+          '</div></div>'
+        );
+      } catch (err) {
+        return '<div class="item-card"><span class="stat-sub">Error rendering ' + escapeHtml(item.name) + '</span></div>';
+      }
+    }
+
+    // Tracker totals exclude books
+    function renderTracker() {
+      try {
+        setText('totalRunsVal', String(state.runs));
+
+        var gearSum = sumItems(GEAR_ITEMS);
+        var accSum = sumItems(ACC_ITEMS);
+        var otherSum = sumItems(OTHER_ITEMS);
+        var totalLoot = gearSum + accSum + otherSum;
+        var totalDrops = ALL_ITEMS.reduce(function (s, it) { return s + getItemCount(it); }, 0);
+        var spheres = (state.counts.defenseSphere || 0) + (state.counts.damageSphere || 0);
+
+        setText('totalLootVal', fmtGold(totalLoot));
+        setText('totalDropsSub', totalDrops + ' total drops');
+        setText('avgGoldVal', fmtGold(state.runs > 0 ? totalLoot / state.runs : 0));
+        setText('spheresSub', spheres + ' Spheres');
+        setText('secGearTotal', fmtGold(gearSum));
+        setText('secAccTotal', fmtGold(accSum));
+        setText('secOtherTotal', fmtGold(otherSum));
+
+        setHtml('secGearBody', GEAR_ITEMS.map(renderSingleCard).join(''));
+        setHtml('secAccBody', ACC_ITEMS.map(renderLoggedAccessoryCard).join(''));
+        setHtml('secOtherBody', OTHER_ITEMS.map(renderSingleCard).join(''));
+      } catch (err) {
+        var box = document.getElementById('errBox');
+        if (box) { box.style.display = 'block'; box.textContent = 'Render error: ' + err.message; }
+      }
+    }
+
+    function renderStats() {
+      var booksCount = Number(state.books) || 0;
+      var booksBox = '';
+      if (booksCount > 0) {
+        booksBox = '<div class="sub-box"><div class="sub-label">Books (' + booksCount + ')</div><strong>' +
+          fmtGold(booksCount * (Number(state.values.books) || 0)) + '</strong></div>';
+      }
+      setHtml('statsContent', '<strong>Category Gold Breakdown</strong><div class="sub-grid" style="margin-top:10px;">' +
+        '<div class="sub-box"><div class="sub-label">Gear &amp; Weapons</div><strong>' + fmtGold(sumItems(GEAR_ITEMS)) + '</strong></div>' +
+        '<div class="sub-box"><div class="sub-label">Accessories</div><strong>' + fmtGold(sumItems(ACC_ITEMS)) + '</strong></div>' +
+        '<div class="sub-box"><div class="sub-label">Other Drops</div><strong>' + fmtGold(sumItems(OTHER_ITEMS)) + '</strong></div>' +
+        booksBox + '</div>');
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        setHtml('historyContent', '<div class="list-card"><span class="stat-sub">No completed DG runs saved yet.</span></div>');
+        return;
+      }
+      setHtml('historyContent', state.history.map(function (h) {
+        return '<div class="list-card row-between"><div><strong>Run #' + h.runNumber + '</strong> &middot; ' + new Date(h.ts).toLocaleString() +
+          '<div class="stat-sub">' + h.drops + ' drops &middot; ' + fmtGold(h.gold) + '</div></div>' +
+          '<button type="button" class="btn-danger" data-action="del-history" data-id="' + h.id + '">Delete</button></div>';
+      }).join(''));
+    }
+
+    function renderRates() {
+      var runs = Math.max(1, state.runs);
+      var rows = ALL_ITEMS.map(function (it) {
+        var cnt = getItemCount(it);
+        return '<div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span>' + it.name + '</span><strong>' + cnt + ' (' + ((cnt / runs) * 100).toFixed(1) + '% / DG)</strong></div>';
+      }).join('');
+      setHtml('ratesContent', '<strong>Drop Rates (vs ' + state.runs + ' DG runs)</strong><div style="margin-top:8px;">' + rows + '</div>');
+    }
+
+    function renderSettingsBulk() {
+      var keys = Object.keys(DEFAULT_VALUES).filter(function (k) { return !isFixedKey(k); });
+      var rows = keys.map(function (k) {
+        return '<div class="sub-box"><div class="sub-label">' + k + '</div><input type="number" min="0" class="input-box" data-action="val-input" data-key="' + k + '" value="' + (state.values[k] || 0) + '" /></div>';
+      }).join('');
+      setHtml('bulkValuesContent', '<strong>Custom Gold Values</strong><div class="sub-grid" style="margin-top:10px;">' + rows + '</div>');
+    }
+
+    function renderAll() {
+      renderTracker();
+      renderStats();
+      renderHistory();
+      renderRates();
+      renderSettingsBulk();
+    }
+
+    document.addEventListener('click', function (e) {
+      var nav = e.target.closest('.nav-btn');
+      if (nav) {
+        var view = nav.dataset.view;
+        document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b === nav); });
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + view); });
+        renderAll();
+        return;
+      }
+      var target = e.target.closest('[data-action]');
+      if (!target) return;
+      var action = target.dataset.action;
+
+      if (action === 'toggle-section') {
+        var sec = document.querySelector('.section[data-section="' + target.dataset.section + '"]');
+        if (sec) sec.classList.toggle('collapsed');
+      } else if (action === 'runs-inc') {
+        state.runs += 1; saveState(); renderTracker();
+      } else if (action === 'runs-dec') {
+        state.runs = Math.max(0, state.runs - 1); saveState(); renderTracker();
+      } else if (action === 'single-inc') {
+        var id = target.dataset.id;
+        state.counts[id] = (state.counts[id] || 0) + 1;
+        saveState(); renderTracker();
+      } else if (action === 'single-dec') {
+        var id2 = target.dataset.id;
+        if ((state.counts[id2] || 0) > 0) {
+          state.counts[id2] -= 1;
+          saveState(); renderTracker();
+        }
+      } else if (action === 'acc-mode') {
+        state.accMode[target.dataset.acc] = target.dataset.mode;
+        saveState(); renderTracker();
+      } else if (action === 'acc-quick-add') {
+        var acc = target.dataset.acc;
+        var mode = state.accMode[acc] || 'magic';
+        var val = Math.max(0, Number(state.values[acc + '_' + mode]) || 3000);
+        state.accLogs[acc].push({ id: acc + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), tier: 32, mode: mode, value: val, note: '', isRime: false });
+        saveState(); renderTracker();
+      } else if (action === 'acc-pop') {
+        var acc2 = target.dataset.acc;
+        var removed = state.accLogs[acc2].pop();
+        if (removed) { saveState(); renderTracker(); }
+      } else if (action === 'log-add') {
+        var acc3 = target.dataset.acc;
+        var mode3 = state.accMode[acc3] || 'magic';
+        var tierEl = document.getElementById('logTier_' + acc3);
+        var valEl = document.getElementById('logVal_' + acc3);
+        var noteEl = document.getElementById('logNote_' + acc3);
+        var tier = tierEl && Number(tierEl.value) === 34 ? 34 : 32;
+        var val3 = Math.max(0, Number(valEl ? valEl.value : 0) || 0);
+        var note = String(noteEl ? noteEl.value : '').trim().slice(0, 40);
+        state.accLogs[acc3].push({ id: acc3 + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), tier: tier, mode: mode3, value: val3, note: note, isRime: false });
+        saveState(); renderTracker(); showToast('Logged ' + fmtGold(val3));
+      } else if (action === 'log-del') {
+        var acc4 = target.dataset.acc;
+        var logId = target.dataset.logId;
+        var idx = state.accLogs[acc4].findIndex(function (x) { return x.id === logId; });
+        if (idx !== -1) {
+          state.accLogs[acc4].splice(idx, 1);
+          saveState(); renderTracker();
+        }
+      } else if (action === 'open-rime') {
+        var m = document.getElementById('rimeMagicVal');
+        var p = document.getElementById('rimePhysVal');
+        var modal = document.getElementById('cloakModal');
+        if (m) m.value = state.values.rime_magic || 18000;
+        if (p) p.value = state.values.rime_phys || 18000;
+        if (modal) modal.classList.add('open');
+      } else if (action === 'del-history') {
+        state.history = state.history.filter(function (h) { return h.id !== target.dataset.id; });
+        saveState(); renderHistory();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.dataset.action === 'val-input') {
+        var key = el.dataset.key;
+        if (!isFixedKey(key)) { state.values[key] = Math.max(0, Number(el.value) || 0); saveState(); renderTracker(); }
+      } else if (el.dataset.action === 'log-val') {
+        var entry = (state.accLogs[el.dataset.acc] || []).find(function (x) { return x.id === el.dataset.logId; });
+        if (entry) { entry.value = Math.max(0, Number(el.value) || 0); saveState(); renderTracker(); }
+      }
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', function () {
+      document.getElementById('cloakModal').classList.remove('open');
+    });
+
+    function addRimeCloak(mode) {
+      var el = document.getElementById(mode === 'phys' ? 'rimePhysVal' : 'rimeMagicVal');
+      var val = Math.max(0, Number(el ? el.value : 18000) || 18000);
+      state.values[mode === 'phys' ? 'rime_phys' : 'rime_magic'] = val;
+      state.accLogs.cape.push({ id: 'cape_' + Date.now(), tier: 34, mode: mode, value: val, note: 'Rime Frost', isRime: true });
+      saveState(); renderTracker();
+      document.getElementById('cloakModal').classList.remove('open');
+      showToast('Logged Rime Frost (' + (mode === 'phys' ? 'Phys' : 'Magic') + ')');
+    }
+
+    document.getElementById('addRimeMagicBtn').addEventListener('click', function () { addRimeCloak('magic'); });
+    document.getElementById('addRimePhysBtn').addEventListener('click', function () { addRimeCloak('phys'); });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'warspear-droptrack-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click(); URL.revokeObjectURL(url); showToast('JSON exported');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try { state = migrateState(JSON.parse(reader.result)); saveState(); renderAll(); showToast('JSON imported'); }
+        catch (err) { showToast('Invalid JSON file'); }
+      };
+      reader.readAsText(file); e.target.value = '';
+    });
+
+    document.getElementById('resetValuesBtn').addEventListener('click', function () { state.values = enforceFixedValues(DEFAULT_VALUES); saveState(); renderAll(); showToast('Default values restored'); });
+    document.getElementById('resetAllBtn').addEventListener('click', function () { state = createDefaultState(); saveState(); renderAll(); showToast('All data reset'); });
+    document.getElementById('clearHistoryBtn').addEventListener('click', function () { state.history = []; saveState(); renderHistory(); showToast('History cleared'); });
+
+    renderAll();
+  </script>
+</body>
+</html>
+```
